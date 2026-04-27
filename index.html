@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+  <title>Looxmaxx — Visual Identity System</title>
+  <link rel="stylesheet" href="styles.css"/>
+
+  <!-- Free browser-side face landmark layer -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section class="screen active" id="landing">
+      <nav class="nav">
+        <div class="logo">LOOXMAXX</div>
+        <div class="tag">Visual Identity System</div>
+      </nav>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Selfie → Signal Audit → Visual Decision → Action</p>
+          <h1>See the upgrade before you change anything.</h1>
+          <p class="lead">Upload one photo. Get a visual decision board for hair, glasses, color, and your next executable move.</p>
+          <button class="primary" onclick="go('upload')">Start Free Visual Scan</button>
+          <p class="small">Free scan uses browser-side analysis. Paid AI image generation is triggered only after checkout.</p>
+        </div>
+
+        <div class="hero-visual">
+          <div class="phone">
+            <div class="phone-photo"></div>
+            <div class="chip chip-a">Face Signal<br><b>Structured</b></div>
+            <div class="chip chip-b">Best Move<br><b>Lift + Frame</b></div>
+            <div class="chip chip-c">Action<br><b>Book Cut</b></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="screen" id="upload">
+      <section class="wrap">
+        <p class="eyebrow">Free Scan</p>
+        <h2>Upload your baseline photo.</h2>
+        <p class="muted">Use a clear front-facing image. The free layer maps structure and creates a decision board without paid image generation.</p>
+
+        <label class="dropzone">
+          <input type="file" id="photoInput" accept="image/*" onchange="handlePhoto(event)">
+          <img id="uploadPreview" alt="">
+          <div id="dropText">
+            <strong>Choose Photo</strong>
+            <span>Front-facing, natural light, no heavy filter</span>
+          </div>
+        </label>
+
+        <h3>Target context</h3>
+        <div class="goal-grid">
+          <button class="choice active" onclick="setGoal(event,'corporate')">Corporate Presence</button>
+          <button class="choice" onclick="setGoal(event,'dating')">Dating Upgrade</button>
+          <button class="choice" onclick="setGoal(event,'luxury')">Luxury Aesthetic</button>
+          <button class="choice" onclick="setGoal(event,'general')">General Upgrade</button>
+        </div>
+
+        <button id="scanBtn" class="primary disabled" onclick="startScan()">Run Free Scan</button>
+      </section>
+    </section>
+
+    <section class="screen" id="scanning">
+      <div class="scan-shell">
+        <div class="scan-frame">
+          <img id="scanImg" alt="">
+          <div class="scanline"></div>
+        </div>
+        <h2 id="scanText">Detecting face landmarks.</h2>
+        <p class="muted">Mapping structure, frame logic, color direction, and booking path.</p>
+      </div>
+    </section>
+
+    <section class="screen" id="preview">
+      <section class="wrap">
+        <p class="eyebrow">Identity Signal Preview</p>
+        <h1 id="previewTitle">Quiet Authority</h1>
+        <p class="gap" id="previewGap">Your current signal reads competent but approachable. Your stronger direction needs sharper structure and cleaner visual authority.</p>
+
+        <div class="before-after">
+          <div class="ba-card">
+            <p>Current</p>
+            <img id="beforeImg" alt="">
+          </div>
+          <div class="ba-card optimized">
+            <p>Optimized Direction</p>
+            <img id="afterImg" alt="">
+            <div class="hair-overlay"></div>
+            <div class="glasses-overlay"></div>
+          </div>
+        </div>
+
+        <div class="unlock-card">
+          <h2>Full visual board ready.</h2>
+          <p>Unlock the complete decision board: face architecture, hairstyle ranking, glasses fit, color system, booking route, and AI simulation path.</p>
+          <button class="primary" onclick="unlockBoard()">Open Full Board</button>
+          <p class="small">Prototype opens board directly. Production: Stripe → AI generation.</p>
+        </div>
+      </section>
+    </section>
+
+    <section class="screen" id="board">
+      <section class="result">
+        <header class="result-header">
+          <div>
+            <p class="eyebrow">Visual Decision Board</p>
+            <h1 id="boardTitle">Quiet Authority</h1>
+            <p id="boardIntro">Your best path is sharper structure, controlled hair volume, angular frames, and deeper contrast.</p>
+          </div>
+          <button class="secondary" onclick="go('upload')">New scan</button>
+        </header>
+
+        <section class="module">
+          <div class="module-head">
+            <h2>Face Architecture</h2>
+            <p>Free layer: MediaPipe-ready landmark mapping. Production uses these points for real positioning and scoring.</p>
+          </div>
+          <div class="face-board">
+            <img id="faceImg" alt="">
+            <canvas id="landmarkCanvas"></canvas>
+            <div class="callout c1">Face Shape<br><b id="faceShapeLabel">Balanced Oval</b><span>geometry proxy</span></div>
+            <div class="callout c2">Hair Logic<br><b id="hairLogicLabel">Lift + Texture</b><span>highest impact</span></div>
+            <div class="callout c3">Frame Logic<br><b id="frameLogicLabel">Angular</b><span>adds definition</span></div>
+          </div>
+        </section>
+
+        <section class="module">
+          <div class="module-head">
+            <h2>Decision Engine</h2>
+            <p>Options are ranked. The product must decide, not inspire endlessly.</p>
+          </div>
+
+          <div class="decision-grid">
+            <div class="logic-box">
+              <h3>Parameters</h3>
+              <ul id="parameters"></ul>
+            </div>
+
+            <div class="style-column best">
+              <b>BEST</b>
+              <div class="style-card quiff"><img id="hair1"><span id="best1">Textured Lift</span></div>
+              <div class="style-card crop"><img id="hair2"><span id="best2">Structured Crop</span></div>
+            </div>
+
+            <div class="style-column good">
+              <b>GOOD</b>
+              <div class="style-card side"><img id="hair3"><span id="good1">Side Part</span></div>
+              <div class="style-card taper"><img id="hair4"><span id="good2">Classic Taper</span></div>
+            </div>
+
+            <div class="style-column avoid">
+              <b>AVOID</b>
+              <div class="style-card fringe"><img id="hair5"><span id="avoid1">Heavy Fringe</span></div>
+              <div class="style-card flat"><img id="hair6"><span id="avoid2">Long + Flat</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="module light">
+          <div class="module-head">
+            <h2>Glasses Fit</h2>
+            <p>First implementation uses overlays. Next implementation uses landmarks to position frame assets precisely.</p>
+          </div>
+
+          <div class="tryon-row">
+            <div class="tryon"><img id="g1"><div class="frame wayfarer"></div><span>Wayfarer</span></div>
+            <div class="tryon"><img id="g2"><div class="frame rectangle"></div><span>Rectangle</span></div>
+            <div class="tryon"><img id="g3"><div class="frame round"></div><span>Round Thin</span></div>
+          </div>
+        </section>
+
+        <section class="module light">
+          <div class="module-head">
+            <h2>Color System</h2>
+            <p>Free layer provides a contrast direction. Paid/productized layer can add refined color matching and commerce.</p>
+          </div>
+
+          <div class="palette-layout">
+            <div class="palette-card">
+              <p class="eyebrow dark">Palette Direction</p>
+              <h3 id="paletteName">Deep Cool Contrast</h3>
+              <div class="swatches" id="swatches"></div>
+            </div>
+
+            <div class="color-tests">
+              <div class="color-tile navy"><img id="color1"><span>Navy</span></div>
+              <div class="color-tile teal"><img id="color2"><span>Teal</span></div>
+              <div class="color-tile burgundy"><img id="color3"><span>Burgundy</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="module action">
+          <div>
+            <p class="eyebrow">Execution Layer</p>
+            <h2>Do the next move.</h2>
+            <p id="bookingCopy">Book a barber for a controlled lift / textured crop haircut.</p>
+          </div>
+          <div class="action-buttons">
+            <button class="primary" onclick="openBooking()">Find Barber for This Cut</button>
+            <button class="secondary" onclick="exportReference()">Export Barber Reference</button>
+          </div>
+        </section>
+
+        <section class="module paid-layer">
+          <div>
+            <p class="eyebrow">Paid AI Layer</p>
+            <h2>Generate realistic versions.</h2>
+            <p>Production path: Stripe checkout first. Then Replicate / Stability / fal.ai / OpenAI image edit call. Never generate paid images before user payment or strong intent.</p>
+          </div>
+          <div class="action-buttons">
+            <button class="primary" onclick="openPaidPlan()">Unlock AI Simulations — €14.99</button>
+            <button class="secondary" onclick="openPack()">Upgrade Pack — €34.99</button>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
